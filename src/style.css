@@ -1,7 +1,6 @@
 * {
 	box-sizing: border-box;
 	user-select: none;
-	touch-action: pinch-zoom;
 }
 
 html,
@@ -22,6 +21,10 @@ body {
 		#191929;
 	color: #f5f8ff;
 	font-family: Inter, ui-rounded, "SF Pro Rounded", system-ui, sans-serif;
+}
+
+canvas {
+	touch-action: none;
 }
 
 [hidden] {
@@ -100,6 +103,22 @@ h1 {
 	background: linear-gradient(
 		145deg,
 		rgba(201, 137, 255, 0.13),
+		rgba(172, 204, 238, 0.035)
+	);
+}
+
+.level-card:nth-child(3) {
+	background: linear-gradient(
+		145deg,
+		rgba(255, 197, 92, 0.14),
+		rgba(172, 204, 238, 0.035)
+	);
+}
+
+.level-card:nth-child(4) {
+	background: linear-gradient(
+		145deg,
+		rgba(96, 210, 225, 0.14),
 		rgba(172, 204, 238, 0.035)
 	);
 }

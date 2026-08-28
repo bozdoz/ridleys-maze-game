@@ -26,6 +26,30 @@ const LEVEL_TWO_MAZE = levelOneRows
 	.map((row) => [...row.padEnd(levelWidth, WALL)].reverse().join(""))
 	.join("\n");
 
+const LEVEL_THREE_MAZE = `
+1.........
+         .
+    ......
+    .
+    .......
+          .
+  .........
+  .
+.......
+`;
+
+const LEVEL_FOUR_MAZE = `
+1..........
+          .
+  ....... .
+  .     . .
+  . ... . .
+  . .   . .
+  . ..... .
+  .       .
+  .........
+`;
+
 export const levels: Level[] = [
 	{
 		number: 1,
@@ -38,5 +62,17 @@ export const levels: Level[] = [
 		name: "Mirror Circuit",
 		description: "A flipped route that makes familiar portals feel brand new.",
 		maze: LEVEL_TWO_MAZE,
+	},
+	{
+		number: 3,
+		name: "Lightning Run",
+		description: "Ride a sharp zigzag from the clouds to the ground.",
+		maze: LEVEL_THREE_MAZE,
+	},
+	{
+		number: 4,
+		name: "Spiral Dive",
+		description: "Follow the coil inward without losing your way back out.",
+		maze: LEVEL_FOUR_MAZE,
 	},
 ];
