@@ -1,39 +1,207 @@
 * {
-  user-select: none;
-  touch-action: pinch-zoom;
+	box-sizing: border-box;
+	user-select: none;
+	touch-action: pinch-zoom;
 }
 
 html,
 body,
 canvas {
-  height: 100%;
-  overflow: hidden;
-  padding: 0;
-  margin: 0;
+	height: 100%;
+	overflow: hidden;
+	padding: 0;
+	margin: 0;
+}
+
+body {
+	background: radial-gradient(
+			circle at 20% 10%,
+			rgba(51, 170, 102, 0.22),
+			transparent 32rem
+		),
+		#191929;
+	color: #f5f8ff;
+	font-family: Inter, ui-rounded, "SF Pro Rounded", system-ui, sans-serif;
+}
+
+[hidden] {
+	display: none !important;
+}
+
+#level-select {
+	display: grid;
+	height: 100%;
+	overflow-y: auto;
+	place-items: center;
+	padding: 3rem 1.25rem;
+}
+
+.level-select-content {
+	width: min(100%, 760px);
+}
+
+.eyebrow {
+	margin: 0 0 0.75rem;
+	color: #9bdebc;
+	font-size: 0.75rem;
+	font-weight: 800;
+	letter-spacing: 0.18em;
+	text-transform: uppercase;
+}
+
+h1 {
+	margin: 0;
+	font-size: clamp(2.6rem, 9vw, 5rem);
+	letter-spacing: -0.06em;
+	line-height: 0.94;
+}
+
+.intro {
+	max-width: 36rem;
+	margin: 1.25rem 0 2.5rem;
+	color: #bec5d8;
+	font-size: clamp(1rem, 3vw, 1.25rem);
+	line-height: 1.55;
+}
+
+.level-grid {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 1rem;
+}
+
+.level-card {
+	display: flex;
+	min-height: 260px;
+	padding: 1.5rem;
+	border: 1px solid rgba(172, 204, 238, 0.18);
+	border-radius: 1.25rem;
+	background: linear-gradient(
+		145deg,
+		rgba(172, 204, 238, 0.12),
+		rgba(172, 204, 238, 0.035)
+	);
+	box-shadow: 0 20px 50px rgba(0, 0, 0, 0.2);
+	color: inherit;
+	cursor: pointer;
+	flex-direction: column;
+	font: inherit;
+	text-align: left;
+	transition:
+		border-color 160ms ease,
+		transform 160ms ease,
+		background 160ms ease;
+}
+
+.level-card:nth-child(2) {
+	background: linear-gradient(
+		145deg,
+		rgba(201, 137, 255, 0.13),
+		rgba(172, 204, 238, 0.035)
+	);
+}
+
+.level-card:hover,
+.level-card:focus-visible {
+	border-color: rgba(155, 222, 188, 0.75);
+	background-color: rgba(172, 204, 238, 0.08);
+	outline: none;
+	transform: translateY(-4px);
+}
+
+.level-number {
+	color: #9bdebc;
+	font-size: 0.72rem;
+	font-weight: 800;
+	letter-spacing: 0.14em;
+	text-transform: uppercase;
+}
+
+.level-card strong {
+	margin-top: 1.25rem;
+	font-size: 1.65rem;
+	letter-spacing: -0.035em;
+}
+
+.level-description {
+	margin-top: 0.7rem;
+	color: #bec5d8;
+	font-size: 0.95rem;
+	line-height: 1.5;
+}
+
+.play-label {
+	margin-top: auto;
+	font-size: 0.88rem;
+	font-weight: 750;
+}
+
+#game-controls {
+	position: fixed;
+	inset: 0;
+	z-index: 99;
+	pointer-events: none;
+}
+
+#back-to-levels,
+#sound {
+	position: absolute;
+	border: 1px solid rgba(200, 200, 255, 0.2);
+	background-color: rgba(38, 38, 58, 0.84);
+	box-shadow: 0 8px 20px rgba(0, 0, 0, 0.18);
+	color: #f5f8ff;
+	cursor: pointer;
+	pointer-events: auto;
+	transition: all 0.2s;
+}
+
+#back-to-levels {
+	top: 1rem;
+	left: 1rem;
+	padding: 0.65rem 0.85rem;
+	border-radius: 999px;
+	font:
+		700 0.8rem/1 system-ui,
+		sans-serif;
 }
 
 #sound {
-  position: fixed;
-  bottom: 1em;
-  right: 1em;
-  z-index: 99;
-  height: 35px;
-  width: 35px;
-  background-color: rgba(200, 200, 255, 0.45);
-  border-radius: 5px;
-  background-image: url(https://user-images.githubusercontent.com/1410985/273087968-c2b6a72f-0923-4beb-bc25-19dfa045f4b3.svg);
-  background-size: 80%;
-  background-position: center;
-  background-repeat: no-repeat;
-  cursor: pointer;
-  transition: all 0.5s;
-  color: transparent;
+	bottom: 1rem;
+	right: 1rem;
+	height: 40px;
+	width: 40px;
+	border-radius: 0.65rem;
+	background-image: url(https://user-images.githubusercontent.com/1410985/273087968-c2b6a72f-0923-4beb-bc25-19dfa045f4b3.svg);
+	background-position: center;
+	background-repeat: no-repeat;
+	background-size: 76%;
+	color: transparent;
 }
 
 #sound.mute {
-  background-image: url(https://user-images.githubusercontent.com/1410985/273087979-63e1d0d3-e5c8-46a5-80a9-936c381025b7.svg);
+	background-image: url(https://user-images.githubusercontent.com/1410985/273087979-63e1d0d3-e5c8-46a5-80a9-936c381025b7.svg);
 }
 
-#sound:hover {
-  background-color: rgba(200, 200, 255, 0.7);
+#sound:hover,
+#sound:focus-visible,
+#back-to-levels:hover,
+#back-to-levels:focus-visible {
+	border-color: rgba(155, 222, 188, 0.75);
+	background-color: rgba(58, 58, 82, 0.95);
+	outline: none;
+}
+
+@media (max-width: 620px) {
+	#level-select {
+		place-items: start center;
+		padding-top: 4rem;
+	}
+
+	.level-grid {
+		grid-template-columns: 1fr;
+	}
+
+	.level-card {
+		min-height: 220px;
+	}
 }

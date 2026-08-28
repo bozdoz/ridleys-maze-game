@@ -1,4 +1,3 @@
-// TODO: restarting?
 // TODO: fix swiping: no two fingers, better swipe
 // TODO: better grid highlighting on slide
 
@@ -11,15 +10,46 @@ const confetti = new jsConfetti();
 Howler.volume(0);
 
 let hasWon = false;
+let animationFrame: number | null = null;
 
 const canvas = document.createElement("canvas");
 const ctx = canvas.getContext("2d") as CanvasRenderingContext2D;
-const soundToggle = document.createElement("div");
+canvas.setAttribute("aria-label", "Maze game board");
+canvas.setAttribute("role", "img");
+
+const levelSelect = document.createElement("main");
+levelSelect.id = "level-select";
+
+const levelSelectContent = document.createElement("div");
+levelSelectContent.className = "level-select-content";
+levelSelectContent.innerHTML = `
+	<p class="eyebrow">Ridley's second game</p>
+	<h1>Choose your maze</h1>
+	<p class="intro">Slide the bomb, find the portals, and cover every tile.</p>
+`;
+
+const levelGrid = document.createElement("div");
+levelGrid.className = "level-grid";
+levelSelectContent.appendChild(levelGrid);
+levelSelect.appendChild(levelSelectContent);
+
+const gameControls = document.createElement("div");
+gameControls.id = "game-controls";
+gameControls.hidden = true;
+
+const backButton = document.createElement("button");
+backButton.id = "back-to-levels";
+backButton.type = "button";
+backButton.textContent = "← Levels";
+
+const soundToggle = document.createElement("button");
 soundToggle.id = "sound";
 soundToggle.className = "mute";
-soundToggle.role = "button";
+soundToggle.type = "button";
+soundToggle.setAttribute("aria-label", "Turn sound on");
 
-document.body.appendChild(soundToggle);
+gameControls.append(backButton, soundToggle);
+document.body.append(levelSelect, gameControls);
 
 let soundOn = !soundToggle.classList.contains("mute");
 
@@ -27,6 +57,10 @@ soundToggle.addEventListener("click", () => {
 	soundToggle.classList.toggle("mute");
 
 	soundOn = !soundToggle.classList.contains("mute");
+	soundToggle.setAttribute(
+		"aria-label",
+		soundOn ? "Mute sound" : "Turn sound on",
+	);
 
 	if (soundOn) {
 		// ios needs to fire audio on user event such as click (initially)
@@ -77,7 +111,7 @@ const wewon = new Howl({
 	volume: 0.4,
 });
 
-const MAZE = `
+const LEVEL_ONE_MAZE = `
 .......    ...#...
 ...1....   ........
 ..    ..   ..    ..
@@ -89,6 +123,33 @@ const MAZE = `
 ..    ..   ........
 ..    ..   #......
 `;
+
+const LEVEL_TWO_MAZE = LEVEL_ONE_MAZE.trim()
+	.split("\n")
+	.map((row) => [...row].reverse().join(""))
+	.join("\n");
+
+interface Level {
+	number: number;
+	name: string;
+	description: string;
+	maze: string;
+}
+
+const levels: Level[] = [
+	{
+		number: 1,
+		name: "Portal Practice",
+		description: "The original maze. Learn the slide and connect the portals.",
+		maze: LEVEL_ONE_MAZE,
+	},
+	{
+		number: 2,
+		name: "Mirror Circuit",
+		description: "A flipped route that makes familiar portals feel brand new.",
+		maze: LEVEL_TWO_MAZE,
+	},
+];
 
 class Vec {
 	x: number;
@@ -442,33 +503,94 @@ class Maze {
 	}
 }
 
-const maze = new Maze(MAZE);
+let maze: Maze | null = null;
 
 const update = () => {
+	if (!maze) {
+		return;
+	}
+
 	const now = Date.now();
 
 	maze.update(now);
 };
 
 const draw = () => {
-	maze.draw();
+	maze?.draw();
 };
 
 const loop = () => {
+	animationFrame = null;
+
+	if (!maze) {
+		return;
+	}
+
 	ctx.clearRect(0, 0, innerWidth, innerHeight);
 	update();
 	draw();
 
 	if (maze.isDirty()) {
-		requestAnimationFrame(loop);
+		scheduleLoop();
 	}
 };
+
+const scheduleLoop = () => {
+	if (animationFrame == null) {
+		animationFrame = requestAnimationFrame(loop);
+	}
+};
+
+const showLevelSelect = () => {
+	if (animationFrame != null) {
+		cancelAnimationFrame(animationFrame);
+		animationFrame = null;
+	}
+
+	maze = null;
+	hasWon = false;
+	Howler.stop();
+	confetti.clearCanvas();
+	canvas.hidden = true;
+	gameControls.hidden = true;
+	levelSelect.hidden = false;
+};
+
+const startLevel = (level: Level) => {
+	maze = new Maze(level.maze);
+	hasWon = false;
+	canvas.setAttribute("aria-label", `Level ${level.number}: ${level.name}`);
+	levelSelect.hidden = true;
+	canvas.hidden = false;
+	gameControls.hidden = false;
+	resize();
+};
+
+levels.forEach((level) => {
+	const button = document.createElement("button");
+	button.className = "level-card";
+	button.type = "button";
+	button.innerHTML = `
+		<span class="level-number">Level ${level.number}</span>
+		<strong>${level.name}</strong>
+		<span class="level-description">${level.description}</span>
+		<span class="play-label">Play maze <span aria-hidden="true">→</span></span>
+	`;
+	button.addEventListener("click", () => startLevel(level));
+	levelGrid.appendChild(button);
+});
+
+backButton.addEventListener("click", showLevelSelect);
 
 /**
  START EVENTS
 */
 
 document.addEventListener("keydown", (e) => {
+	if (!maze) {
+		return;
+	}
+
 	switch (e.key) {
 		case "ArrowUp":
 			maze.player.slide(Dir.UP);
@@ -485,11 +607,15 @@ document.addEventListener("keydown", (e) => {
 		default:
 			return;
 	}
-	loop();
+	scheduleLoop();
 });
 
 // swipe
 sw.onSwipe((e) => {
+	if (!maze) {
+		return;
+	}
+
 	switch (e.dir) {
 		case "up":
 			maze.player.slide(Dir.UP);
@@ -506,12 +632,18 @@ sw.onSwipe((e) => {
 		default:
 			return;
 	}
-	loop();
+	scheduleLoop();
 });
 
-document.addEventListener("contextmenu", () => {
+document.addEventListener("contextmenu", (event) => {
+	if (!maze) {
+		return;
+	}
+
+	event.preventDefault();
+	hasWon = false;
 	maze.reset();
-	loop();
+	scheduleLoop();
 });
 
 const resize = () => {
@@ -526,12 +658,16 @@ const resize = () => {
 	cellSize = innerWidth < 600 ? 15 : 20;
 	fontSize = cellSize === 20 ? 18 : 14;
 
+	if (!maze) {
+		return;
+	}
+
 	const mazeHeight = (maze.height * cellSize) / 2;
 	const mazeWidth = (maze.width * cellSize) / 2;
 
 	ctx.translate(innerWidth / 2 - mazeWidth, innerHeight / 2 - mazeHeight);
 
-	loop();
+	scheduleLoop();
 };
 
 window.addEventListener("resize", resize);
@@ -543,7 +679,7 @@ window.addEventListener("resize", resize);
 document.body.appendChild(canvas);
 
 resize();
-loop();
+showLevelSelect();
 
 // t = Time - Amount of time that has passed since the beginning of the animation. Usually starts at 0 and is slowly increased using a game loop or other update function.
 // b = Beginning value - The starting point of the animation. Usually it's a static value, you can start at 0 for example.
