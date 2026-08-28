@@ -32,8 +32,11 @@ body {
 	display: grid;
 	height: 100%;
 	overflow-y: auto;
+	overscroll-behavior-y: contain;
 	place-items: center;
 	padding: 3rem 1.25rem;
+	touch-action: pan-y pinch-zoom;
+	-webkit-overflow-scrolling: touch;
 }
 
 .level-select-content {
